@@ -1,47 +1,25 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-    <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+    <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
     <PropertyGroup>
-        <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-        <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+        <TargetFramework>net472</TargetFramework>
+        <Platforms>x64</Platforms>
+        <Configurations>Debug;Release;BetaUpdates</Configurations>
+        <PlatformTarget>x64</PlatformTarget>
+        <OutputPath>bin\$(Configuration)\</OutputPath>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <EnableDefaultItems>false</EnableDefaultItems>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <ProjectGuid>{90FCEBF6-4D0C-4BC7-BE23-F8CC436C9929}</ProjectGuid>
-        <OutputType>Library</OutputType>
-        <AppDesignerFolder>Properties</AppDesignerFolder>
-        <RootNamespace>DeathrunRemade</RootNamespace>
-        <AssemblyName>DeathrunRemade</AssemblyName>
-        <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
-        <FileAlignment>512</FileAlignment>
         <LangVersion>9</LangVersion>
         <Nullable>warnings</Nullable>
     </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x64' ">
-        <OutputPath>bin\Debug\</OutputPath>
-        <PlatformTarget>x64</PlatformTarget>
-        <DefineConstants>DEBUG;</DefineConstants>
-        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <DebugType>portable</DebugType>
-        <DebugSymbols>true</DebugSymbols>
+    <PropertyGroup Condition="'$(Configuration)' == 'BetaUpdates'">
+        <DefineConstants>$(DefineConstants);DEBUG</DefineConstants>
     </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' ">
-        <OutputPath>bin\Release\</OutputPath>
-        <PlatformTarget>x64</PlatformTarget>
-        <Optimize>true</Optimize>
-        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'BetaUpdates|x64' ">
-      <OutputPath>bin\BetaUpdates\</OutputPath>
-      <PlatformTarget>x64</PlatformTarget>
-      <DefineConstants>DEBUG;</DefineConstants>
-      <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-      <DebugSymbols>true</DebugSymbols>
-      <DebugType>portable</DebugType>
-    </PropertyGroup>
-    
     <ItemGroup>
-        <Reference Include="System" />
-        <Reference Include="System.Core" />
-        <Reference Include="System.Data" />
-        <Reference Include="System.Xml" />
+        <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     </ItemGroup>
     <ItemGroup>
         <Compile Include="Components\EscapePodRecharge.cs" />
@@ -179,13 +157,7 @@
     </ItemGroup>
     <Import Project="$(MSBuildThisFileDirectory)SNReferences.targets" Condition="$(Configuration) != 'BetaUpdates'"/>
     <Import Project="$(MSBuildThisFileDirectory)SNBetaReferences.targets" Condition="$(Configuration) == 'BetaUpdates'"/>
-    <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+    <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
     <Import Project="..\HootLib-Subnautica\HootLib\HootLib.projitems" Label="Shared" />
-    <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-         Other similar extension points exist, see Microsoft.Common.targets.
-    <Target Name="BeforeBuild">
-    </Target>
-    <Target Name="AfterBuild">
-    </Target>
-    -->
+
 </Project>
