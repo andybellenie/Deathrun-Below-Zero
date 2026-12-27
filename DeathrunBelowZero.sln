@@ -1,0 +1,18 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeathrunBelowZero", "DeathrunBelowZero\DeathrunBelowZero.csproj", "{6F98E55E-E934-469D-98A5-B1F016F836F1}"
+EndProject
+Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "HootLib", "HootLib-Subnautica\HootLib\HootLib.shproj", "{A1EF0757-EDA8-41DC-89D4-C41D81427D00}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6F98E55E-E934-469D-98A5-B1F016F836F1}.Debug|x64.ActiveCfg = Debug|x64
+		{6F98E55E-E934-469D-98A5-B1F016F836F1}.Debug|x64.Build.0 = Debug|x64
+		{6F98E55E-E934-469D-98A5-B1F016F836F1}.Release|x64.ActiveCfg = Release|x64
+		{6F98E55E-E934-469D-98A5-B1F016F836F1}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+EndGlobal

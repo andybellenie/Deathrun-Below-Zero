@@ -1,0 +1,47 @@
+[
+  {
+    "Section": "Survival",
+    "Key": "PersonalCrushDepth",
+    "Value": "Deathrun"
+  },
+  {
+    "Section": "Survival",
+    "Key": "DamageTaken",
+    "Value": "Deathrun"
+  },
+  {
+    "Section": "Survival",
+    "Key": "NitrogenBends",
+    "Value": "Deathrun"
+  },
+  {
+    "Section": "Survival",
+    "Key": "SurfaceAir",
+    "Value": "Deathrun"
+  },
+  {
+    "Section": "Environment",
+    "Key": "CreatureAggression",
+    "Value": "Hard"
+  },
+  {
+    "Section": "Environment",
+    "Key": "WaterMurkiness",
+    "Value": "Normal"
+  },
+  {
+    "Section": "Costs",
+    "Key": "PowerCosts",
+    "Value": "Deathrun"
+  },
+  {
+    "Section": "Challenges",
+    "Key": "FarmingChallenge",
+    "Value": "Normal"
+  },
+  {
+    "Section": "Challenges",
+    "Key": "PacifistChallenge",
+    "Value": "false"
+  }
+]

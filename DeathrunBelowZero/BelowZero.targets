@@ -1,0 +1,71 @@
+<Project>
+    <PropertyGroup>
+        <BelowZeroDir Condition="'$(BelowZeroDir)' == ''">D:\SteamLibrary\steamapps\common\SubnauticaZero</BelowZeroDir>
+        <ManagedDir>$(BelowZeroDir)\SubnauticaZero_Data\Managed</ManagedDir>
+        <LoaderDir>$(BelowZeroDir)\BepInEx</LoaderDir>
+        <GameReference>$(IntermediateOutputPath)publicized\Assembly-CSharp.dll</GameReference>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Mono.Cecil" Version="0.11.4" GeneratePathProperty="true"
+                          PrivateAssets="all" ExcludeAssets="all" />
+        <Reference Include="$(GameReference);$(ManagedDir)\Assembly-CSharp-firstpass.dll;
+                            $(ManagedDir)\UnityEngine*.dll;$(ManagedDir)\Unity.TextMeshPro.dll;
+                            $(ManagedDir)\Unity.Addressables.dll;$(ManagedDir)\Unity.ResourceManager.dll;
+                            $(ManagedDir)\Newtonsoft.Json.dll;$(ManagedDir)\FMODUnity.dll;
+                            $(LoaderDir)\core\BepInEx.dll;$(LoaderDir)\core\0Harmony.dll;
+                            $(LoaderDir)\plugins\Nautilus\Nautilus.dll">
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+    <!-- Only the compiler sees this copy. Keep event backing fields private to
+         avoid introducing ambiguous field/event names. -->
+    <UsingTask TaskName="PublicizeBelowZero" TaskFactory="RoslynCodeTaskFactory"
+               AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+        <ParameterGroup>
+            <Source ParameterType="System.String" Required="true" />
+            <Destination ParameterType="System.String" Required="true" />
+        </ParameterGroup>
+        <Task>
+            <Reference Include="$(PkgMono_Cecil)\lib\netstandard2.0\Mono.Cecil.dll" />
+            <Using Namespace="Mono.Cecil" />
+            <Code Type="Fragment" Language="cs"><![CDATA[
+                using var resolver = new DefaultAssemblyResolver();
+                resolver.AddSearchDirectory(System.IO.Path.GetDirectoryName(Source));
+                using (var module = ModuleDefinition.ReadModule(Source, new ReaderParameters { AssemblyResolver = resolver }))
+                {
+                    foreach (var type in module.GetTypes())
+                    {
+                        if (type.Name == "<Module>") continue;
+                        if (type.IsNested) type.IsNestedPublic = true;
+                        else type.IsPublic = true;
+                        foreach (var method in type.Methods)
+                            if (!method.IsRuntimeSpecialName || !method.IsStatic)
+                                method.IsPublic = true;
+                        foreach (var field in type.Fields)
+                            if (!type.Events.Any(e => e.Name == field.Name))
+                                field.IsPublic = true;
+                    }
+                    module.Write(Destination);
+                }
+            ]]></Code>
+        </Task>
+    </UsingTask>
+    <Target Name="PrepareBelowZeroReference" BeforeTargets="ResolveAssemblyReferences"
+            Inputs="$(ManagedDir)\Assembly-CSharp.dll;$(MSBuildThisFileFullPath)"
+            Outputs="$(GameReference)">
+        <MakeDir Directories="$(IntermediateOutputPath)publicized" />
+        <PublicizeBelowZero Source="$(ManagedDir)\Assembly-CSharp.dll" Destination="$(GameReference)" />
+    </Target>
+    <!-- Failed compiles can stop before MSBuild records generated files. -->
+    <Target Name="CleanBelowZeroReference" AfterTargets="CoreClean">
+        <Delete Files="$(IntermediateOutputPath)publicized\Assembly-CSharp.dll" />
+    </Target>
+    <Target Name="IncludeLicence" BeforeTargets="CreateZip" Condition="'$(Configuration)' == 'Release'">
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\..\LICENCE" DestinationFolder="$(TempZipDir)\$(ZipStructure)" />
+    </Target>
+    <!-- Override the shared HootLib deployment hooks. Builds stay local. -->
+    <Target Name="EnsureGameDirectoryDefined" />
+    <Target Name="CopyToZipsFolder" />
+    <Target Name="CopyToGameFolder" />
+    <Target Name="CopyPdbToGameFolder" />
+</Project>
