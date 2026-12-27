@@ -10,12 +10,15 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
         <AssemblyName>DeathrunBelowZero</AssemblyName>
+        <RepositoryUrl>https://github.com/andybellenie/Deathrun-Below-Zero</RepositoryUrl>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <ProjectGuid>{6F98E55E-E934-469D-98A5-B1F016F836F1}</ProjectGuid>
         <LangVersion>9</LangVersion>
         <Nullable>warnings</Nullable>
     </PropertyGroup>
     <ItemGroup>
+        <!-- Re-enable after porting LoadSlotsAsync and rebuilding the statistics UI bundle. -->
+        <Compile Remove="Patches\SaveFileMenuPatcher.cs;Components\RunStatsUI\**\*.cs" />
         <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     </ItemGroup>
     <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />

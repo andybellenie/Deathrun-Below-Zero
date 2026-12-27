@@ -4,9 +4,9 @@ A standalone port of [Tinyhoot's Deathrun Remade](https://github.com/tinyhoot/De
 
 ## Development status
 
-This development build has passed compilation. Harmony patches, saves and the Unity UI bundles still need in-game testing. Use a separate test profile and back up saves before testing. The inherited save menu patch can disable loading saves that lack this mod's data.
+This development build has passed compilation. Harmony patches, saves and the Unity UI bundles still need in-game testing. Use a separate test profile and back up saves before testing. Save-slot filtering and the statistics window are temporarily disabled. Existing saves are selectable, so use a fresh test save only. Run tracking remains enabled.
 
-The port retains nitrogen, crush depth, run tracking, scoring and several difficulty settings. Original-game story hooks, lifepod changes, vehicle-specific challenges, custom equipment, recipe changes and legacy stats imports have been removed. No replacement story or victory trigger has been added.
+Below Zero handles surface breathing and air bladder refills. The port retains nitrogen, crush depth, run tracking, scoring and several difficulty settings. Original-game story hooks, lifepod changes, vehicle-specific challenges, custom equipment, recipe changes and legacy stats imports have been removed. No replacement story or victory trigger has been added.
 
 ## Build on Windows
 
@@ -23,9 +23,11 @@ The default game path is `D:\SteamLibrary\steamapps\common\SubnauticaZero`. Over
 dotnet build -c Release -p:BelowZeroDir="E:\Games\SubnauticaZero"
 ```
 
-Builds target .NET Framework 4.7.2 and x64. The compiler uses a publicized copy of the game assembly under `obj`. Builds leave the game directory untouched. Release produces a ZIP under `DeathrunBelowZero/bin/Release` with the plugin, licence and assets. Never distribute the generated reference DLL.
+Builds target .NET Framework 4.7.2 and x64. The compiler uses a publicized copy of the game assembly under `obj`. Builds leave the game directory untouched. Release produces a ZIP under `DeathrunBelowZero/bin/Release` with the plugin, licence and assets. For Vortex, install the archive ending in `-Vortex.zip` as a BepInEx Plugin. Never distribute the generated reference DLL.
 
 ## Identity and history
+
+Both archives include the project URL in `SOURCE.txt`. For local installs, open the mod details in Vortex, choose **Website** under **Source**, and paste [the project URL](https://github.com/andybellenie/Deathrun-Below-Zero) into **Source website**.
 
 The BepInEx and Harmony ID is `deathrun.belowzero`. The plugin name is `Deathrun Below Zero`, and the separate run history is `DeathrunBelowZeroStats.sav`.
 

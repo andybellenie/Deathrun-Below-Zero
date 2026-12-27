@@ -32,7 +32,6 @@ namespace DeathrunBelowZero.Configuration
         public ConfigEntryWrapper<Difficulty3> PersonalCrushDepth;
         public ConfigEntryWrapper<DamageDifficulty> DamageTaken;
         public ConfigEntryWrapper<Difficulty3> NitrogenBends;
-        public ConfigEntryWrapper<SurfaceAirMode> SurfaceAir;
 
         // Environment
         public ConfigEntryWrapper<Difficulty4> CreatureAggression;
@@ -46,7 +45,6 @@ namespace DeathrunBelowZero.Configuration
         public ConfigEntryWrapper<bool> PacifistChallenge;
 
         // UI
-        public ConfigEntryWrapper<bool> ShowHints;
         public ConfigEntryWrapper<Hints> ShowWarnings;
         public ConfigEntryWrapper<float> NitrogenUiPosX;
         public ConfigEntryWrapper<float> NitrogenUiPosY;
@@ -113,15 +111,6 @@ namespace DeathrunBelowZero.Configuration
                 "Hard (Slower, lenient)",
                 "Deathrun (Strict)"
             ).WithDescription("Nitrogen and the Bends");
-            SurfaceAir = RegisterEntry(
-                section: SectionSurvival,
-                key: nameof(SurfaceAir),
-                defaultValue: SurfaceAirMode.Deathrun,
-                description: "Surface air is unbreathable on Deathrun difficulty."
-            ).WithChoiceOptionStringsOverride(
-                "Normal (Inactive)",
-                "Deathrun (Always)"
-            ).WithDescription("Surface Air Poisoning");
         }
 
         private void RegisterEnvironmentOptions()
@@ -181,12 +170,6 @@ namespace DeathrunBelowZero.Configuration
 
         private void RegisterUIOptions()
         {
-            ShowHints = RegisterEntry(
-                section: SectionUI,
-                key: nameof(ShowHints),
-                defaultValue: true,
-                description: "Show helpful tips in the stats window in the main menu."
-            ).WithDescription("Show Hints and Tips");
             ShowWarnings = RegisterEntry(
                 section: SectionUI,
                 key: nameof(ShowWarnings),
@@ -232,7 +215,6 @@ namespace DeathrunBelowZero.Configuration
             modOptions.AddItem(PersonalCrushDepth.ToModChoiceOption());
             modOptions.AddItem(DamageTaken.ToModChoiceOption());
             modOptions.AddItem(NitrogenBends.ToModChoiceOption());
-            modOptions.AddItem(SurfaceAir.ToModChoiceOption());
 
             modOptions.AddSeparator();
             modOptions.AddItem(CreatureAggression.ToModChoiceOption());
@@ -247,7 +229,6 @@ namespace DeathrunBelowZero.Configuration
 
             modOptions.AddSeparator();
             modOptions.AddText("dr_options_ui_infotext");
-            modOptions.AddItem(ShowHints.ToModToggleOption());
             modOptions.AddItem(ShowWarnings.ToModChoiceOption());
             modOptions.AddItem(NitrogenUiPosX.ToModSliderOption(0f, 1f, stepSize: 0.01f));
             modOptions.AddItem(NitrogenUiPosY.ToModSliderOption(0f, 1f, stepSize: 0.01f));

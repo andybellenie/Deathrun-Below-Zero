@@ -4,7 +4,6 @@
     <ItemGroup>
         <Assets Include="Assets\Localization\*" />
         <Assets Include="Assets\Presets\*" />
-        <Assets Include="Assets\highscoreswindow" />
         <Assets Include="Assets\safedepthhud" />
     </ItemGroup>
 </Project>

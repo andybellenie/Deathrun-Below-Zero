@@ -60,8 +60,16 @@
     <Target Name="CleanBelowZeroReference" AfterTargets="CoreClean">
         <Delete Files="$(IntermediateOutputPath)publicized\Assembly-CSharp.dll" />
     </Target>
-    <Target Name="IncludeLicence" BeforeTargets="CreateZip" Condition="'$(Configuration)' == 'Release'">
+    <Target Name="IncludePackageMetadata" BeforeTargets="CreateZip" Condition="'$(Configuration)' == 'Release'">
         <Copy SourceFiles="$(MSBuildProjectDirectory)\..\LICENCE" DestinationFolder="$(TempZipDir)\$(ZipStructure)" />
+        <WriteLinesToFile File="$(TempZipDir)\$(ZipStructure)\SOURCE.txt"
+                          Lines="$(RepositoryUrl)" Overwrite="true" />
+    </Target>
+    <!-- Vortex deploys BepInEx plugins relative to the plugins directory. -->
+    <Target Name="CreateVortexZip" AfterTargets="IncludePackageMetadata" Condition="'$(Configuration)' == 'Release'">
+        <ZipDirectory SourceDirectory="$(TempZipDir)\plugins"
+                      DestinationFile="$(OutputPath)$(AssemblyName)-$(AssemblyVersion)-Vortex.zip"
+                      Overwrite="true" />
     </Target>
     <!-- Override the shared HootLib deployment hooks. Builds stay local. -->
     <Target Name="EnsureGameDirectoryDefined" />

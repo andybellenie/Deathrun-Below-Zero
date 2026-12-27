@@ -14,7 +14,6 @@ namespace DeathrunBelowZero.Handlers
         {
             EncyPrefix + "Intro",
             EncyPrefix + "Aggression",
-            EncyPrefix + "Atmosphere",
             EncyPrefix + "CrushDepth",
             EncyPrefix + "Nitrogen",
             EncyPrefix + "PowerCosts",

@@ -50,13 +50,5 @@ namespace DeathrunBelowZero.Objects
             NotificationSlot = NotificationHandler.Centre,
             Key = "dr_warn_bendsDamage",
         };
-
-        public static Warning UnbreathableAir => new Warning
-        {
-            SaveField = AccessTools.Field(typeof(WarningSave), nameof(WarningSave.lastBreathWarningTime)),
-            Interval = 30f,
-            NotificationSlot = NotificationHandler.Vanilla,
-            Key = "dr_warn_unbreathableAir"
-        };
     }
 }

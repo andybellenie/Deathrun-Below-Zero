@@ -180,7 +180,6 @@ namespace DeathrunBelowZero.Handlers
             total += GetStandardMult(config.DamageTaken);
             // The bends are super impactful. Reflect that in the scoring.
             total += GetStandardMult(config.NitrogenBends) * 2f;
-            total += GetStandardMult(config.SurfaceAir);
             total += GetStandardMult(config.CreatureAggression);
             total += config.WaterMurkiness switch
             {

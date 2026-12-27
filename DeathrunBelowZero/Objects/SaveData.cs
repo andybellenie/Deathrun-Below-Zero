@@ -56,7 +56,6 @@ namespace DeathrunBelowZero.Objects
         // These do get assigned and used but by reflection rather than directly.
 #pragma warning disable CS0649
         public double lastAscentWarningTime;
-        public double lastBreathWarningTime;
         public double lastCrushDepthWarningTime;
         public double lastCrushDamageWarningTime;
         public double lastDecompressionWarningTime;

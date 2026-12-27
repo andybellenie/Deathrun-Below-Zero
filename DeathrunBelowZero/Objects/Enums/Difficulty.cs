@@ -24,12 +24,6 @@ namespace DeathrunBelowZero.Objects.Enums
         Kharaa,
     }
 
-    public enum SurfaceAirMode
-    {
-        Normal,
-        Deathrun,
-    }
-
     public enum Hints
     {
         Never,

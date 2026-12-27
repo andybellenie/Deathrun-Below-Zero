@@ -30,6 +30,18 @@ namespace DeathrunBelowZero.Objects.Attributes
 
     internal static class PatchCategoryHarmonyExtensions
     {
+        public static void ApplyPatchType(this Harmony harmony, Type type)
+        {
+            try
+            {
+                harmony.PatchAll(type);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"Failed to apply Harmony patch class {type.FullName}.", ex);
+            }
+        }
+
         /// <inheritdoc cref="PatchTypesWithCategory(HarmonyLib.Harmony,string)"/>
         public static void PatchTypesWithCategory(this Harmony harmony, ApplyPatch category)
         {
@@ -52,7 +64,7 @@ namespace DeathrunBelowZero.Objects.Attributes
             {
                 if (attribute.Category != category)
                     continue;
-                harmony.PatchAll(type);
+                harmony.ApplyPatchType(type);
             }
         }
 

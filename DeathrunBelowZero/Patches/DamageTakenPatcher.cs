@@ -14,7 +14,9 @@ namespace DeathrunBelowZero.Patches
         /// Increase the damage taken by players and vehicles by a global multiplier.
         /// </summary>
         [HarmonyPostfix]
-        [HarmonyPatch(typeof(DamageSystem), nameof(DamageSystem.CalculateDamage))]
+        // The four-argument overload delegates to this one. Apply the multiplier only once.
+        [HarmonyPatch(typeof(DamageSystem), nameof(DamageSystem.CalculateDamage),
+            typeof(TechType), typeof(float), typeof(float), typeof(DamageType), typeof(GameObject), typeof(GameObject))]
         private static void IncreaseDamageTaken(DamageType type, GameObject target, ref float __result)
         {
             // Only increase damage for the player and vehicles.

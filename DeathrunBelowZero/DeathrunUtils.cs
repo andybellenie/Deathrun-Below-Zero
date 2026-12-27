@@ -48,8 +48,7 @@ namespace DeathrunBelowZero
             DeathrunInit._Log.InGameMessage($"{DeathrunInit.NAME} has encountered a fatal error and will not function "
                                             + $"properly. Please report this error with your LogOutput.log on NexusMods, "
                                             + $"GitHub, or the Subnautica Modding Discord.", true);
-            DeathrunInit._Log.Fatal($"{exception.GetType()}: {exception.Message}\n"
-                                    + $"{exception.StackTrace}");
+            DeathrunInit._Log.Fatal(exception.ToString());
         }
 
         /// <summary>

@@ -15,9 +15,6 @@ namespace DeathrunBelowZero.Handlers
         /// <param name="config">The config active in the current game.</param>
         public static void OverrideVanillaTooltips(ConfigSave config)
         {
-            // Set this hint here so that nitrogen hints can then add on to it.
-            if (config.SurfaceAir != SurfaceAirMode.Normal)
-                AddToTooltip(TechType.PipeSurfaceFloater, LocalisationHandler.Get("Tooltip_deathrunbelowzero_pipesurfacefloater1"));
             if (config.NitrogenBends != Difficulty3.Normal)
                 AddNitrogenHints();
         }

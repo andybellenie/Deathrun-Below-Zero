@@ -16,6 +16,7 @@ namespace DeathrunBelowZero.Components.NitrogenUI
         private const float HudScale = 0.6f;
 
         private CanvasGroup _canvasGroup;
+        private bool _pdaOpen;
         private FastAscent _fastAscent;
         private MovingBarTween _accelTween;
 
@@ -34,8 +35,9 @@ namespace DeathrunBelowZero.Components.NitrogenUI
 
         private void Awake()
         {
-            _canvasGroup ??= GetComponent<CanvasGroup>();
-            _fastAscent ??= Player.main.GetComponent<FastAscent>();
+            _canvasGroup = GetComponent<CanvasGroup>();
+            _canvasGroup.alpha = 0f;
+            _canvasGroup.blocksRaycasts = false;
             SetupLayout();
             SetPositionFromConfig();
             transform.localScale *= HudScale;
@@ -45,12 +47,7 @@ namespace DeathrunBelowZero.Components.NitrogenUI
             DeathrunInit._Config.ModOptions.OnChanged += OnSettingChanged;
 
             StartCoroutine(CreateChildren());
-        }
-
-        private void Start()
-        {
-            // This one isn't ready yet during Awake().
-            Player.main.GetComponent<FastAscent>().OnAscentRateChanged += OnAscentRateChanged;
+            RefreshVisibility();
         }
 
         /// <summary>
@@ -80,18 +77,31 @@ namespace DeathrunBelowZero.Components.NitrogenUI
             yield return objRequest;
             GameObject accelPrefab = (GameObject)objRequest.asset;
             GameObject accelInstance = Instantiate(accelPrefab, transform, false);
-            _accelTween = accelInstance.GetComponentInChildren<MovingBarTween>();
+            _accelTween = accelInstance.GetComponentInChildren<MovingBarTween>(true);
 
             // We're done with the bundle, unload it to free some memory. Sync because Subnautica's unity version
             // does not support UnloadAsync.
             bundle.Unload(false);
 
-            // Enable all children.
-            SetVisible(true);
+            // The prefab loads asynchronously. Subscribe only after its references are ready.
+            _fastAscent = Player.main.GetComponent<FastAscent>();
+            if (_fastAscent && _accelTween && _accelTween.barParent && _accelTween.movingBar)
+            {
+                _fastAscent.OnAscentRateChanged += OnAscentRateChanged;
+            }
+            else
+            {
+                Destroy(accelInstance);
+                DeathrunInit._Log.Warn("Ascent indicator unavailable. Keeping the safe depth display active.");
+            }
+
+            RefreshVisibility();
         }
 
         private void OnDestroy()
         {
+            if (_fastAscent)
+                _fastAscent.OnAscentRateChanged -= OnAscentRateChanged;
             GameEventHandler.OnHudUpdate -= OnHudUpdate;
             GameEventHandler.OnPdaStateChanged -= OnPdaStateChanged;
             DeathrunInit._Config.ModOptions.OnChanged -= OnSettingChanged;
@@ -102,7 +112,8 @@ namespace DeathrunBelowZero.Components.NitrogenUI
         /// </summary>
         private void OnAscentRateChanged(float rate)
         {
-            _accelTween.SetTarget(0f, (rate - FastAscent.ResetThreshold) / FastAscent.DamageThreshold);
+            if (_accelTween)
+                _accelTween.SetTarget(0f, (rate - FastAscent.ResetThreshold) / FastAscent.DamageThreshold);
         }
 
         /// <summary>
@@ -110,7 +121,7 @@ namespace DeathrunBelowZero.Components.NitrogenUI
         /// </summary>
         private void OnHudUpdate(uGUI_SceneHUD hud)
         {
-            SetVisible(hud._active);
+            RefreshVisibility();
         }
 
         /// <summary>
@@ -118,12 +129,8 @@ namespace DeathrunBelowZero.Components.NitrogenUI
         /// </summary>
         private void OnPdaStateChanged(bool open)
         {
-            // Only check config on open (hiding the UI) so the player does not get stuck with a permanently hidden UI.
-            if (open && !DeathrunInit._Config.HideNitrogenUiInPda.Value)
-                return;
-
-            // Not visible when the pda is open.
-            SetVisible(!open);
+            _pdaOpen = open;
+            RefreshVisibility();
         }
 
         /// <summary>
@@ -133,6 +140,8 @@ namespace DeathrunBelowZero.Components.NitrogenUI
         {
             if (args.Id == DeathrunInit._Config.NitrogenUiPosX.GetId() || args.Id == DeathrunInit._Config.NitrogenUiPosY.GetId())
                 SetPositionFromConfig();
+            if (args.Id == DeathrunInit._Config.HideNitrogenUiInPda.GetId())
+                RefreshVisibility();
         }
 
         private void SetPositionFromConfig()
@@ -141,15 +150,12 @@ namespace DeathrunBelowZero.Components.NitrogenUI
                 DeathrunInit._Config.NitrogenUiPosY.Value);
         }
 
-        /// <summary>
-        /// Change whether this hud's elements are being shown.
-        /// </summary>
-        public void SetVisible(bool visible)
+        private void RefreshVisibility()
         {
-            foreach (Transform child in transform)
-            {
-                child.gameObject.SetActive(visible);
-            }
+            // The native HUD becomes active after the intro or a skip. Gate the parent
+            // so the asynchronously loaded indicator cannot appear ahead of the compass.
+            bool hideForPda = _pdaOpen && DeathrunInit._Config.HideNitrogenUiInPda.Value;
+            _canvasGroup.alpha = uGUI.main.hud.active && !uGUI.isIntro && !hideForPda ? 1f : 0f;
         }
     }
 }

@@ -21,7 +21,6 @@ namespace DeathrunBelowZero.Configuration
         [JsonProperty] public readonly Difficulty3 PersonalCrushDepth;
         [JsonProperty] public readonly DamageDifficulty DamageTaken;
         [JsonProperty] public readonly Difficulty3 NitrogenBends;
-        [JsonProperty] public readonly SurfaceAirMode SurfaceAir;
 
         // Environment
         [JsonProperty] public readonly Difficulty4 CreatureAggression;
@@ -45,7 +44,6 @@ namespace DeathrunBelowZero.Configuration
             PersonalCrushDepth = config.PersonalCrushDepth.Value;
             DamageTaken = config.DamageTaken.Value;
             NitrogenBends = config.NitrogenBends.Value;
-            SurfaceAir = config.SurfaceAir.Value;
 
             CreatureAggression = config.CreatureAggression.Value;
             WaterMurkiness = config.WaterMurkiness.Value;

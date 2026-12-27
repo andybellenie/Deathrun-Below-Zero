@@ -115,24 +115,28 @@ namespace DeathrunBelowZero.Patches
         [HarmonyPatch(typeof(MoveTowardsTarget), nameof(MoveTowardsTarget.UpdateCurrentTarget))]
         private static IEnumerable<CodeInstruction> IncreaseAggression(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
-            CodeMatcher matcher = new CodeMatcher(instructions);
-            // We need a new local variable for this, so make sure it gets set up.
-            generator.DeclareLocal(typeof(int));
-            matcher.MatchForward(false,
+            // Below Zero skips the aggression read when requiredAggression is zero.
+            // Initialise the vanilla search radius before that branch.
+            LocalBuilder radius = generator.DeclareLocal(typeof(int));
+            var matcher = new CodeMatcher(instructions);
+            matcher.Start()
+                .Insert(new CodeInstruction(OpCodes.Ldc_I4_1), new CodeInstruction(OpCodes.Stloc, radius))
+                .MatchForward(false,
                     new CodeMatch(OpCodes.Ldarg_0),
-                    new CodeMatch(OpCodes.Ldfld),
-                    new CodeMatch(OpCodes.Ldfld),
-                    new CodeMatch(OpCodes.Ldfld))
-                .SetInstructionAndAdvance(new CodeInstruction(OpCodes.Ldc_I4_1))
-                .SetInstructionAndAdvance(new CodeInstruction(OpCodes.Stloc_1))
-                .SetInstructionAndAdvance(new CodeInstruction(OpCodes.Ldarg_0))
-                // Load local variable 1 as *ref* so we can manipulate it directly.
-                .SetInstructionAndAdvance(new CodeInstruction(OpCodes.Ldloca, 1))
-                .Insert(new CodeInstruction(OpCodes.Call,
-                    AccessTools.DeclaredMethod(typeof(AggressionPatcher), nameof(AdjustTargetAggression))))
-                // Make use of the previously set-up local variable to replace the constant.
-                .MatchForward(false, new CodeMatch(OpCodes.Ldc_I4_1))
-                .SetInstruction(new CodeInstruction(OpCodes.Ldloc_1));
+                    new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(CreatureAction), nameof(CreatureAction.creature))),
+                    new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(Creature), nameof(Creature.Aggression))),
+                    new CodeMatch(OpCodes.Callvirt, AccessTools.PropertyGetter(typeof(CreatureTrait), nameof(CreatureTrait.Value))))
+                .ThrowIfInvalid("Missing creature aggression getter in UpdateCurrentTarget.")
+                .Advance(1)
+                .SetInstructionAndAdvance(new CodeInstruction(OpCodes.Ldloca, radius))
+                .SetInstructionAndAdvance(CodeInstruction.Call(typeof(AggressionPatcher), nameof(AdjustTargetAggression)))
+                .SetInstruction(new CodeInstruction(OpCodes.Nop))
+                .MatchForward(false,
+                    new CodeMatch(OpCodes.Ldc_I4_1),
+                    new CodeMatch(i => i.operand is MethodInfo method && method.DeclaringType == typeof(EcoRegionManager)
+                        && method.Name == nameof(EcoRegionManager.FindNearestTarget)))
+                .ThrowIfInvalid("Missing search radius argument in UpdateCurrentTarget.")
+                .SetInstruction(new CodeInstruction(OpCodes.Ldloc, radius));
             return matcher.InstructionEnumeration();
         }
 

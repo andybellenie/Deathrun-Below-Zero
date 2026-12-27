@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.IO;
 using BepInEx;
 using BepInEx.Bootstrap;
@@ -15,7 +14,6 @@ using DeathrunBelowZero.Objects.Exceptions;
 using DeathrunBelowZero.Patches;
 using HarmonyLib;
 using HootLib;
-using HootLib.Components;
 using Nautilus.Handlers;
 using UnityEngine;
 using ILogHandler = HootLib.Interfaces.ILogHandler;
@@ -28,7 +26,7 @@ namespace DeathrunBelowZero
     {
         public const string GUID = "deathrun.belowzero";
         public const string NAME = "Deathrun Below Zero";
-        public const string VERSION = "0.1.0";
+        public const string VERSION = "0.1.4";
 
         internal static Config _Config;
         internal static ILogHandler _Log;
@@ -36,8 +34,6 @@ namespace DeathrunBelowZero
 
         // Persists across scenes, holds vital components.
         private GameObject _persistentObject;
-        // The base object from which the main menu highscores window is instantiated.
-        private GameObject _baseStatsWindow;
         private Harmony _harmony;
 
         /// <summary>
@@ -69,11 +65,12 @@ namespace DeathrunBelowZero
             SaveData.Main = SaveDataHandler.RegisterSaveDataCache<SaveData>();
             SaveData.Main.Init();
 
-            try {
+            try
+            {
                 InitHandlers();
-                StartCoroutine(Hootils.WrapCoroutine(LoadFilesAsync(), DeathrunUtils.FatalError));
+                LanguageHandler.RegisterLocalizationFolder(Path.Combine("Assets", "Localization"));
                 RegisterCommands();
-                RegisterGameEvents();
+                GameEventHandler.RegisterEvents();
 
                 // Set up harmony patching so that we unpatch and re-patch every time the user enters the game.
                 _harmony = new Harmony(GUID);
@@ -84,13 +81,12 @@ namespace DeathrunBelowZero
                 // Set up mod loading tasks for anything save-specific that needs doing during the loading screen.
                 WaitScreenHandler.RegisterEarlyAsyncLoadTask(NAME, OnEarlyModLoadingStage);
                 WaitScreenHandler.RegisterLateAsyncLoadTask(NAME, OnLateModLoadingStage);
+                _Log.Info("Startup complete. Save-slot filtering and the statistics window are disabled.");
             }
             catch (Exception ex)
             {
                 DeathrunUtils.FatalError(ex);
             }
-
-            _Log.Info("Finished loading.");
         }
 
         /// <summary>
@@ -143,24 +139,22 @@ namespace DeathrunBelowZero
                 // I considered creating new categories for each config option but it's just not worth it when
                 // each option only has 1-2 patching classes. Category-based unpatching is convenient enough.
                 if (config.CreatureAggression != Difficulty4.Normal)
-                    harmony.PatchAll(typeof(AggressionPatcher));
+                    harmony.ApplyPatchType(typeof(AggressionPatcher));
                 if (config.PersonalCrushDepth != Difficulty3.Normal && RequiresOxygen())
-                    harmony.PatchAll(typeof(CompassPatcher));
+                    harmony.ApplyPatchType(typeof(CompassPatcher));
                 if (config.DamageTaken != DamageDifficulty.Normal)
-                    harmony.PatchAll(typeof(DamageTakenPatcher));
-                if (config.SurfaceAir != SurfaceAirMode.Normal)
-                    harmony.PatchAll(typeof(BreathingPatcher));
+                    harmony.ApplyPatchType(typeof(DamageTakenPatcher));
                 if (config.NitrogenBends != Difficulty3.Normal && RequiresOxygen())
                 {
-                    harmony.PatchAll(typeof(NitrogenPatcher));
-                    harmony.PatchAll(typeof(SurvivalPatcher));
+                    harmony.ApplyPatchType(typeof(NitrogenPatcher));
+                    harmony.ApplyPatchType(typeof(SurvivalPatcher));
                 }
                 if (config.PowerCosts != Difficulty4.Normal)
-                    harmony.PatchAll(typeof(PowerPatcher));
+                    harmony.ApplyPatchType(typeof(PowerPatcher));
                 if (config.FarmingChallenge != Difficulty3.Normal)
-                    harmony.PatchAll(typeof(FarmingChallengePatcher));
+                    harmony.ApplyPatchType(typeof(FarmingChallengePatcher));
                 if (config.PacifistChallenge)
-                    harmony.PatchAll(typeof(PacifistPatcher));
+                    harmony.ApplyPatchType(typeof(PacifistPatcher));
             }
             catch (Exception ex)
             {
@@ -181,47 +175,6 @@ namespace DeathrunBelowZero
             // Ensure that any variables are re-inserted into text when the language changes.
             Language.OnLanguageChanged += () => EncyclopediaHandler.FormatEncyEntries(SaveData.Main.Config);
             Language.OnLanguageChanged += () => TooltipHandler.OverrideVanillaTooltips(SaveData.Main.Config);
-        }
-
-        /// <summary>
-        /// Load any files or assets the mod needs in order to run.
-        /// </summary>
-        private IEnumerator LoadFilesAsync()
-        {
-            _Log.Debug("Loading assets...");
-            LanguageHandler.RegisterLocalizationFolder(Path.Combine("Assets", "Localization"));
-
-            // Load the assets for the highscore window. This was prepared in the unity editor.
-            var fileRequest = AssetBundle.LoadFromFileAsync(Hootils.GetAssetHandle("highscoreswindow"));
-            yield return fileRequest;
-            AssetBundle bundle = fileRequest.assetBundle;
-            var objRequest = bundle.LoadAssetAsync<GameObject>("Highscores");
-            yield return objRequest;
-            _baseStatsWindow = objRequest.asset as GameObject;
-            if (_baseStatsWindow == null)
-                throw new NullReferenceException("Run stats window loaded from asset bundle is null!");
-
-            _baseStatsWindow.SetActive(false);
-            // Save a bit of memory by unloading the compressed bundle data.
-            bundle.Unload(false);
-
-            _Log.Debug("Assets loaded.");
-        }
-
-        /// <summary>
-        /// Do everything that needs to be done every time the main menu loads, such as setting up the window
-        /// displaying all run stats.
-        /// </summary>
-        private void OnMainMenuLoaded()
-        {
-            // Ensure the highscore window is always ready to go.
-            var window = Instantiate(_baseStatsWindow, uGUI_MainMenu.main.transform, false);
-            // Create a new main menu option to access Deathrun run stats.
-            var option = MainMenuCustomPrimaryOption.Create(NAME + " Highscores", "dr_mainmenu_button");
-            option.onClick.AddListener(window.GetComponent<MainMenuCustomWindow>().Open);
-            // Put this new option in the right place - just after the options menu button.
-            int index = option.transform.Find("../ButtonOptions").GetSiblingIndex();
-            option.SetIndex(index + 1);
         }
 
         private IEnumerator OnEarlyModLoadingStage(WaitScreenHandler.WaitScreenTask task)
@@ -303,12 +256,6 @@ namespace DeathrunBelowZero
 #if DEBUG
             ConsoleCommandsHandler.RegisterConsoleCommand<Action>("loc", DumpLocation);
 #endif
-        }
-
-        private void RegisterGameEvents()
-        {
-            GameEventHandler.RegisterEvents();
-            GameEventHandler.OnMainMenuLoaded += OnMainMenuLoaded;
         }
 
         private void DumpLocation()
