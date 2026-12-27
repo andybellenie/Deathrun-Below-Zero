@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+#if !BELOWZERO
 using DeathrunRemade.Items;
+#endif
 using DeathrunRemade.Objects;
 using DeathrunRemade.Objects.Enums;
 using HootLib.Objects;
@@ -49,7 +51,9 @@ namespace DeathrunRemade.Handlers
         });
         private static readonly Dictionary<TechType, float[]> SuitNitrogenModifiers = new Dictionary<TechType, float[]>
         {
+#if !BELOWZERO
             { TechType.RadiationSuit, new[] { 0.05f, 0.05f } },
+#endif
             { TechType.ReinforcedDiveSuit, new []{ 0.05f, 0.05f } },
             { TechType.WaterFiltrationSuit, new []{ 0.15f, 0.1f } },
             { TechType.Rebreather, new[] { 0.05f, 0f } },
@@ -261,6 +265,7 @@ namespace DeathrunRemade.Handlers
         /// </summary>
         private float GetSafeDepthOverride(Player player, SaveData save, float safeDepth)
         {
+#if !BELOWZERO
             // Decompression module.
             if (player.IsInsidePoweredVehicle() 
                 && player.GetVehicle().modules.GetCount(DecompressionModule.s_TechType) > 0)
@@ -272,6 +277,7 @@ namespace DeathrunRemade.Handlers
             // Alien bases dissipate nitrogen if that setting is enabled.
             if (save.Config.AlienBaseSafety && player.precursorOutOfWater)
                 return 0f;
+#endif
             
             return safeDepth;
         }

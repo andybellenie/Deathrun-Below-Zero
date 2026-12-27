@@ -34,7 +34,9 @@ namespace DeathrunRemade.Handlers
         {
             AddToTooltip(TechType.FirstAidKit, LocalisationHandler.Get("Tooltip_deathrunremade_firstaidkit"));
             AddToTooltip(TechType.Boomerang, LocalisationHandler.Get("Tooltip_deathrunremade_boomerang"));
+#if !BELOWZERO
             AddToTooltip(TechType.LavaBoomerang, LocalisationHandler.Get("Tooltip_deathrunremade_boomerang"));
+#endif
 
             string pipeText = LocalisationHandler.Get("Tooltip_deathrunremade_pipesurfacefloater2");
             AddToTooltip(TechType.PipeSurfaceFloater, pipeText);

@@ -5,7 +5,9 @@ using BepInEx;
 using BepInEx.Configuration;
 using DeathrunRemade.Components;
 using DeathrunRemade.Handlers;
+#if !BELOWZERO
 using DeathrunRemade.Items;
+#endif
 using DeathrunRemade.Objects;
 using DeathrunRemade.Objects.Enums;
 using DeathrunRemade.Patches;
@@ -81,12 +83,16 @@ namespace DeathrunRemade.Configuration
 
         public Config(string path, BepInPlugin metadata) : base(path, metadata)
         {
+#if BELOWZERO
+            _startLocations = new List<StartLocation> { new StartLocation("Vanilla", 0, 0, 0) };
+#else
             // Read the CSV file containing all possible random starts from disk.
             using CsvParser parser = new CsvParser(Hootils.GetAssetHandle("DeathrunStarts.csv"));
             _startLocations = parser.ParseAllLines<StartLocation>().ToList();
             // Add two extra options which aren't explicit spawn locations. They'll need special handling later on.
             _startLocations.Insert(0, new StartLocation("Vanilla", 0, 0, 0));
             _startLocations.Insert(1, new StartLocation("Random", 0, 0, 0));
+#endif
             
             // Ensure the presets are always ready.
             ConfigPresets.LoadPresetFiles();
@@ -173,7 +179,11 @@ namespace DeathrunRemade.Configuration
             StartLocation = RegisterEntry(
                 section: SectionSurvival,
                 key: nameof(StartLocation),
+#if BELOWZERO
+                defaultValue: "Vanilla",
+#else
                 defaultValue: "Random",
+#endif
                 description: "The spawn point of the lifepod. These are all hand-picked locations.",
                 acceptableValues: new AcceptableValueList<string>(_startLocations.Select(l => l.Name).ToArray())
             );
@@ -210,6 +220,12 @@ namespace DeathrunRemade.Configuration
                 defaultValue: Murkiness.Normal,
                 description: "Increase the murkiness of the water, making it darker and more difficult to see."
             );
+#if BELOWZERO
+            // Keep the config schema available to shared preset and save code.
+            ExplosionDepth = RegisterEntry(SectionEnvironment, nameof(ExplosionDepth), Difficulty3.Normal, "");
+            ExplosionTime = RegisterEntry(SectionEnvironment, nameof(ExplosionTime), Timer.Vanilla, "");
+            RadiationDepth = RegisterEntry(SectionEnvironment, nameof(RadiationDepth), Difficulty4.Normal, "");
+#else
             ExplosionDepth = RegisterEntry(
                 section: SectionEnvironment,
                 key: nameof(ExplosionDepth),
@@ -256,6 +272,7 @@ namespace DeathrunRemade.Configuration
                 $"Deathrun ({RadiationPatcher.GetMaxRadiationDepth(Difficulty4.Deathrun)}m)",
                 $"Kharaa ({RadiationPatcher.GetMaxRadiationDepth(Difficulty4.Kharaa)}m)"
             ).WithDescription("Radiation");
+#endif
             RadiationFX = RegisterEntry(
                 section: SectionEnvironment,
                 key: nameof(RadiationFX),
@@ -302,6 +319,9 @@ namespace DeathrunRemade.Configuration
                 description: "Batteries cost more with higher difficulties. Adds non-rechargeable copper batteries. "
                              + "Tools do not automatically contain batteries."
             ).WithDescription("Battery Costs");
+#if BELOWZERO
+            BatteryCapacity = RegisterEntry(SectionCosts, nameof(BatteryCapacity), Difficulty4.Normal, "");
+#else
             BatteryCapacity = RegisterEntry(
                 section: SectionCosts,
                 key: nameof(BatteryCapacity),
@@ -313,6 +333,7 @@ namespace DeathrunRemade.Configuration
                 $"Deathrun ({AcidBattery.GetCapacityForDifficulty(Difficulty4.Deathrun)} power)",
                 $"Kharaa ({AcidBattery.GetCapacityForDifficulty(Difficulty4.Kharaa)} power)"
             ).WithDescription("Battery Capacity");
+#endif
             PowerCosts = RegisterEntry(
                 section: SectionCosts,
                 key: nameof(PowerCosts),
@@ -481,35 +502,49 @@ namespace DeathrunRemade.Configuration
             modOptions.AddItem(DamageTaken.ToModChoiceOption());
             modOptions.AddItem(NitrogenBends.ToModChoiceOption());
             modOptions.AddItem(SurfaceAir.ToModChoiceOption());
+#if !BELOWZERO
             modOptions.AddItem(AlienBaseSafety.ToModToggleOption());
+#endif
             modOptions.AddItem(SpecialAirTanks.ToModToggleOption());
+#if !BELOWZERO
             modOptions.AddItem(StartLocation.ToModChoiceOption());
             modOptions.AddItem(SinkLifepod.ToModToggleOption());
             modOptions.AddItem(ToppleLifepod.ToModToggleOption());
+#endif
             
             modOptions.AddSeparator();
             modOptions.AddItem(CreatureAggression.ToModChoiceOption());
             modOptions.AddItem(WaterMurkiness.ToModChoiceOption());
+#if !BELOWZERO
             modOptions.AddItem(ExplosionDepth.ToModChoiceOption());
             modOptions.AddItem(ExplosionTime.ToModChoiceOption());
             modOptions.AddItem(RadiationDepth.ToModChoiceOption());
             modOptions.AddItem(RadiationFX.ToModChoiceOption());
+#endif
             
             modOptions.AddSeparator();
+#if !BELOWZERO
             modOptions.AddItem(ToolCosts.ToModChoiceOption());
             modOptions.AddItem(VehicleCosts.ToModChoiceOption());
             modOptions.AddItem(ScansRequired.ToModChoiceOption());
             modOptions.AddItem(BatteryCosts.ToModChoiceOption());
             modOptions.AddItem(BatteryCapacity.ToModChoiceOption());
+#endif
             modOptions.AddItem(PowerCosts.ToModChoiceOption());
+#if !BELOWZERO
             modOptions.AddItem(VehicleExitPowerLoss.ToModChoiceOption());
+#endif
             
             modOptions.AddSeparator();
+#if !BELOWZERO
             modOptions.AddItem(FoodChallenge.ToModChoiceOption());
+#endif
             modOptions.AddItem(FarmingChallenge.ToModChoiceOption());
+#if !BELOWZERO
             modOptions.AddItem(IslandFoodChallenge.ToModChoiceOption());
             modOptions.AddItem(FilterPumpChallenge.ToModChoiceOption());
             modOptions.AddItem(NoVehicleChallenge.ToModToggleOption());
+#endif
             modOptions.AddItem(PacifistChallenge.ToModToggleOption());
             
             modOptions.AddSeparator();
@@ -517,6 +552,7 @@ namespace DeathrunRemade.Configuration
             modOptions.AddItem(ShowHints.ToModToggleOption());
             modOptions.AddItem(ShowTutorials.ToModToggleOption());
             modOptions.AddItem(ShowWarnings.ToModChoiceOption());
+#if !BELOWZERO
             var windowPosHSlider = ExplosionWindowPosX.ToModSliderOption(0f, 1f, stepSize: 0.01f);
             var windowPosVSlider = ExplosionWindowPosY.ToModSliderOption(0f, 1f, stepSize: 0.01f);
             // Update all countdown windows whenever these position settings are changed.
@@ -527,6 +563,7 @@ namespace DeathrunRemade.Configuration
             modOptions.AddItem(windowPosHSlider);
             modOptions.AddItem(windowPosVSlider);
             modOptions.AddItem(MoveSunbeamWindow.ToModToggleOption());
+#endif
             modOptions.AddItem(NitrogenUiPosX.ToModSliderOption(0f, 1f, stepSize: 0.01f));
             modOptions.AddItem(NitrogenUiPosY.ToModSliderOption(0f, 1f, stepSize: 0.01f));
             modOptions.AddItem(HideNitrogenUiInPda.ToModToggleOption());

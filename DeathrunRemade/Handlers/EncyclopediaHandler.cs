@@ -15,20 +15,28 @@ namespace DeathrunRemade.Handlers
             EncyPrefix + "Intro",
             EncyPrefix + "Aggression",
             EncyPrefix + "Atmosphere",
+#if !BELOWZERO
             EncyPrefix + "AuroraFiltration",
+#endif
             EncyPrefix + "CrushDepth",
+#if !BELOWZERO
             EncyPrefix + "Explosion",
             EncyPrefix + "Lifepod",
+#endif
             EncyPrefix + "Nitrogen",
             EncyPrefix + "PowerCosts",
+#if !BELOWZERO
             EncyPrefix + "Radiation",
             EncyPrefix + "VehicleDecompression",
+#endif
         };
 
         public static void Init()
         {
             RegisterPdaEntries();
+#if !BELOWZERO
             RegisterStoryGoals();
+#endif
             // No need to register an OnReset event, the LocalisationHandler will see to it.
             WaitScreenHandler.RegisterEarlyLoadTask(DeathrunInit.NAME, _ => FormatEncyEntries(SaveData.Main.Config), 
                 "Formatting PDA encyclopedia entries");
@@ -46,6 +54,7 @@ namespace DeathrunRemade.Handlers
             }
         }
 
+#if !BELOWZERO
         /// <summary>
         /// Add story goals to unlock the entries not already unlocked at start at the right times.
         /// </summary>
@@ -55,6 +64,7 @@ namespace DeathrunRemade.Handlers
             StoryGoalHandler.RegisterCustomEvent("AuroraRadiationFixed", () => NotificationHandler.Main.AddMessage(NotificationHandler.Centre, "dr_auroraRepairedBreathable"));
             StoryGoalHandler.RegisterCompoundGoal(EncyPrefix + "AuroraFiltration", Story.GoalType.Encyclopedia, 1f, "AuroraRadiationFixed");
         }
+#endif
 
         /// <summary>
         /// Patch any encyclopedia entries containing placeholders and replace them with values based on settings.
@@ -63,15 +73,20 @@ namespace DeathrunRemade.Handlers
         {
             LocalisationHandler.FormatExistingLine("EncyDesc_Deathrun_CrushDepth",
                 CrushDepthHandler.SuitlessCrushDepth);
+#if !BELOWZERO
             LocalisationHandler.FormatExistingLine("EncyDesc_Deathrun_Explosion",
                 ExplosionPatcher.GetExplosionDepth(config.ExplosionDepth));
+#endif
             LocalisationHandler.FormatExistingLine("EncyDesc_Deathrun_PowerCosts",
                 5 * PowerPatcher.GetPowerCostMult(config.PowerCosts, false),
                 PowerPatcher.GetPowerCostMult(config.PowerCosts, true));
+#if !BELOWZERO
             LocalisationHandler.FormatExistingLine("EncyDesc_Deathrun_Radiation",
                 RadiationPatcher.GetMaxRadiationDepth(config.RadiationDepth));
+#endif
         }
 
+#if !BELOWZERO
         /// <summary>
         /// Encyclopedia entries are not unlocked by default. Make sure the deathrun tutorial entries are accessible.
         /// </summary>
@@ -84,5 +99,6 @@ namespace DeathrunRemade.Handlers
                 NotificationManager.main.Add(NotificationManager.Group.Encyclopedia, encyKey, 0f);
             }
         }
+#endif
     }
 }

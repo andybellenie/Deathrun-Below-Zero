@@ -1,3 +1,6 @@
+#if BELOWZERO
+using GameModeOption = GameModePresetId;
+#endif
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -52,22 +55,32 @@ namespace DeathrunRemade.Handlers
         private static readonly Dictionary<RunAchievements, float> _achievementRewards = new Dictionary<RunAchievements, float>
         {
             { RunAchievements.Seaglide, 500f },
+#if !BELOWZERO
             { RunAchievements.Seamoth, 1000f },
+#endif
             { RunAchievements.Exosuit, 2500f },
+#if !BELOWZERO
             { RunAchievements.Cyclops, 5000f },
+#endif
             { RunAchievements.HabitatBuilder, 1000f },
+#if !BELOWZERO
             { RunAchievements.Cured, 10000f },
+#endif
             { RunAchievements.ReinforcedSuit, 500f },
+#if !BELOWZERO
             { RunAchievements.RadiationSuit, 250f },
+#endif
             { RunAchievements.UltraglideFins, 250f },
             { RunAchievements.DoubleTank, 100f },
             { RunAchievements.PlasteelTank, 250f },
             { RunAchievements.HighCapacityTank, 250f },
             { RunAchievements.WaterPark, 500f },
+#if !BELOWZERO
             { RunAchievements.CuteFish, 2500f },
             { RunAchievements.PurpleTablet, 500f },
             { RunAchievements.OrangeTablet, 1000f },
             { RunAchievements.BlueTablet, 2500f },
+#endif
         };
         private ILogHandler _log;
         
@@ -108,9 +121,11 @@ namespace DeathrunRemade.Handlers
         {
             _log.Debug($"Updating score for run with id {stats.id}");
             stats.scoreBase = CalculateScoreBase(stats);
+#if !BELOWZERO
             // Offset vehicle achievements for no vehicle runs.
             if (stats.victory && (stats.config.NoVehicleChallenge || stats.achievements.IsCompletelyLocked(RunAchievements.AllVehicles)))
                 stats.scoreBase += GetNoVehicleChallengeOffset(stats.achievements);
+#endif
             _log.Debug($"Base score: {stats.scoreBase}");
             
             stats.scoreBonus = CalculateScoreBonus(stats.config, stats.victory, stats.gameMode);
@@ -165,13 +180,16 @@ namespace DeathrunRemade.Handlers
         {
             float bonus = 0f;
             
+#if !BELOWZERO
             bonus += config.NoVehicleChallenge ? BigBonus : 0f;
+#endif
             bonus += config.FarmingChallenge switch
             {
                 Difficulty3.Hard => SmallBonus,
                 Difficulty3.Deathrun => BigBonus,
                 _ => 0f
             };
+#if !BELOWZERO
             bonus += config.FilterPumpChallenge switch
             {
                 Difficulty3.Hard => SmallBonus,
@@ -192,13 +210,18 @@ namespace DeathrunRemade.Handlers
                 RelativeToExplosion.Never => BigBonus,
                 _ => 0f
             };
+#endif
             bonus += config.PacifistChallenge ? BigBonus : 0f;
             
             // Extra bonus for finishing the game.
             if (victory)
                 bonus += VictoryBonus;
             // Extra bonus for playing on hardcore.
+#if BELOWZERO
+            if (gameMode == GameModeOption.Hardcore)
+#else
             if ((gameMode & GameModeOption.Hardcore) == GameModeOption.Hardcore)
+#endif
                 bonus += HardcoreBonus;
 
             return bonus;
@@ -226,9 +249,11 @@ namespace DeathrunRemade.Handlers
             // The bends are super impactful. Reflect that in the scoring.
             total += GetStandardMult(config.NitrogenBends) * 2f;
             total += GetStandardMult(config.SurfaceAir);
+#if !BELOWZERO
             total += config.AlienBaseSafety ? 0f : DeathrunMult ;
             total += config.StartLocation.Equals("Vanilla") ? 0f : DeathrunMult;
             total += config.SinkLifepod ? DeathrunMult : 0f;
+#endif
             total += GetStandardMult(config.CreatureAggression);
             total += config.WaterMurkiness switch
             {
@@ -237,6 +262,7 @@ namespace DeathrunRemade.Handlers
                 Murkiness.Darkest => KharaaMult,
                 _ => 0f
             };
+#if !BELOWZERO
             total += GetStandardMult(config.ExplosionDepth);
             total += config.ExplosionTime switch
             {
@@ -254,13 +280,16 @@ namespace DeathrunRemade.Handlers
             total += GetStandardMult(config.BatteryCapacity) / 2f;
             total += GetStandardMult(config.BatteryCosts) / 2f;
             total += GetStandardMult(config.ToolCosts);
+#endif
             total += GetStandardMult(config.PowerCosts);
+#if !BELOWZERO
             total += GetStandardMult(config.ScansRequired);
             total += GetStandardMult(config.VehicleCosts);
             // Super difficult, so extra score.
             if (config.NoVehicleChallenge)
                 total += DeathrunMult * 2f;
             total += GetStandardMult(config.VehicleExitPowerLoss);
+#endif
 
             return total;
         }
@@ -308,6 +337,7 @@ namespace DeathrunRemade.Handlers
             };
         }
 
+#if !BELOWZERO
         /// <summary>
         /// Get the score needed for the no vehicle challenge to offset vehicle achievements so that going for this
         /// challenge can never yield a lower score than if the player had just made the vehicles instead.
@@ -326,5 +356,6 @@ namespace DeathrunRemade.Handlers
             
             return score;
         }
+#endif
     }
 }

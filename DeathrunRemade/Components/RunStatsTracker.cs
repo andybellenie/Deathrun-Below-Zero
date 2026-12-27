@@ -28,21 +28,29 @@ namespace DeathrunRemade.Components
         private readonly Dictionary<string, RunAchievements> _goals = new Dictionary<string, RunAchievements>
         {
             { GoalPrefix + nameof(TechType.Seaglide), RunAchievements.Seaglide },
+#if !BELOWZERO
             { GoalPrefix + nameof(TechType.Seamoth), RunAchievements.Seamoth },
+#endif
             { GoalPrefix + nameof(TechType.Exosuit), RunAchievements.Exosuit },
+#if !BELOWZERO
             { GoalPrefix + nameof(TechType.Cyclops), RunAchievements.Cyclops },
+#endif
             { GoalPrefix + nameof(TechType.Builder), RunAchievements.HabitatBuilder },
             { GoalPrefix + nameof(TechType.ReinforcedDiveSuit), RunAchievements.ReinforcedSuit },
+#if !BELOWZERO
             { GoalPrefix + nameof(TechType.RadiationSuit), RunAchievements.RadiationSuit },
+#endif
             { GoalPrefix + nameof(TechType.LaserCutter), RunAchievements.LaserCutter },
             { GoalPrefix + nameof(TechType.UltraGlideFins), RunAchievements.UltraglideFins },
             { GoalPrefix + nameof(TechType.DoubleTank), RunAchievements.DoubleTank },
             { GoalPrefix + nameof(TechType.PlasteelTank), RunAchievements.PlasteelTank },
             { GoalPrefix + nameof(TechType.HighCapacityTank), RunAchievements.HighCapacityTank },
+#if !BELOWZERO
             { GoalPrefix + nameof(TechType.Cutefish), RunAchievements.CuteFish },
             { GoalPrefix + nameof(TechType.PrecursorKey_Purple), RunAchievements.PurpleTablet },
             { GoalPrefix + nameof(TechType.PrecursorKey_Orange), RunAchievements.OrangeTablet },
             { GoalPrefix + nameof(TechType.PrecursorKey_Blue), RunAchievements.BlueTablet },
+#endif
         };
 
         private void Awake()
@@ -73,43 +81,57 @@ namespace DeathrunRemade.Components
         {
             stats.config = config;
             stats.startPoint = config.StartLocation;
+#if BELOWZERO
+            stats.gameMode = GameModeManager.GetCurrentPresetId();
+#else
             stats.gameMode = GameModeUtils.currentGameMode;
+#endif
             stats.id = id;
             stats.version = DeathrunInit.VERSION;
         }
 
         private void RegisterEvents()
         {
+#if !BELOWZERO
             // Register a listener for when the player cures their infection.
-            StoryGoalHandler.RegisterCustomEvent("Infection_Progress5", OnCure);
+            Nautilus.Handlers.StoryGoalHandler.RegisterCustomEvent("Infection_Progress5", OnCure);
+#endif
 
             RegisterItemGoal(TechType.Seaglide);
             RegisterItemGoal(TechType.Exosuit);
+#if !BELOWZERO
             RegisterItemGoal(TechType.Cyclops);
+#endif
             RegisterItemGoal(TechType.Builder);
             RegisterItemGoal(TechType.ReinforcedDiveSuit);
+#if !BELOWZERO
             RegisterItemGoal(TechType.RadiationSuit);
+#endif
             RegisterItemGoal(TechType.LaserCutter);
             RegisterItemGoal(TechType.UltraGlideFins);
             RegisterItemGoal(TechType.DoubleTank);
             RegisterItemGoal(TechType.PlasteelTank);
             RegisterItemGoal(TechType.HighCapacityTank);
+#if !BELOWZERO
             RegisterItemGoal(TechType.Cutefish);
             RegisterItemGoal(TechType.PrecursorKey_Purple);
             RegisterItemGoal(TechType.PrecursorKey_Orange);
             RegisterItemGoal(TechType.PrecursorKey_Blue);
+#endif
         }
 
         private void RegisterItemGoal(TechType techType)
         {
-            StoryGoalHandler.RegisterItemGoal(GoalPrefix + techType.AsString(), Story.GoalType.Story, techType);
-            StoryGoalHandler.RegisterCustomEvent(OnItemGoalUnlock);
+            Nautilus.Handlers.StoryGoalHandler.RegisterItemGoal(GoalPrefix + techType.AsString(), Story.GoalType.Story, techType);
+            Nautilus.Handlers.StoryGoalHandler.RegisterCustomEvent(OnItemGoalUnlock);
         }
 
+#if !BELOWZERO
         private void OnCure()
         {
             _stats.achievements = _stats.achievements.Unlock(RunAchievements.Cured);
         }
+#endif
 
         /// <summary>
         /// Called when an ItemGoal unlocks, i.e. the player crafts or otherwise acquires that item.
@@ -121,6 +143,7 @@ namespace DeathrunRemade.Components
             _stats.achievements = _stats.achievements.Unlock(unlock);
         }
 
+#if !BELOWZERO
         /// <summary>
         /// Track the breeding of specific fish.
         /// </summary>
@@ -131,6 +154,7 @@ namespace DeathrunRemade.Components
             if (__instance.creatureType == TechType.Cutefish)
                 SaveData.Main.Stats.achievements = SaveData.Main.Stats.achievements.Unlock(RunAchievements.CuteFish);
         }
+#endif
 
         /// <summary>
         /// Track the construction of water parks. Works for both regular and large room variants.

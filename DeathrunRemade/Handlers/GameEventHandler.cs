@@ -42,10 +42,12 @@ namespace DeathrunRemade.Handlers
         /// </summary>
         public static event Action<Player, DamageType> OnPlayerDeath;
 
+#if !BELOWZERO
         /// <summary>
         /// Invoked as soon as the rocket is launched, i.e. just as the ending cinematic begins.
         /// </summary>
         public static event Action<Player> OnPlayerVictory;
+#endif
 
         /// <summary>
         /// Register all events for the handler to propagate to the rest of the mod.
@@ -93,11 +95,13 @@ namespace DeathrunRemade.Handlers
             OnPlayerDeath?.Invoke(__instance, damageType);
         }
 
+#if !BELOWZERO
         [HarmonyPostfix]
         [HarmonyPatch(typeof(LaunchRocket), nameof(LaunchRocket.SetLaunchStarted))]
         private static void TriggerPlayerVictory()
         {
             OnPlayerVictory?.Invoke(Player.main);
         }
+#endif
     }
 }

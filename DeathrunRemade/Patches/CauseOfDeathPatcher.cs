@@ -41,6 +41,7 @@ namespace DeathrunRemade.Patches
             DeathrunInit._RunHandler.SetCauseOfDeathOverride(__instance.gameObject);
         }
         
+#if !BELOWZERO
         /// <summary>
         /// Not a subclass of melee attack for some reason and thus needs its own patch.
         /// </summary>
@@ -85,6 +86,7 @@ namespace DeathrunRemade.Patches
                 return;
             DeathrunInit._RunHandler.SetCauseOfDeathOverride(__instance.gameObject);
         }
+#endif
 
         /// <summary>
         /// Patch any and all projectiles in the game since quite a lot of those deal normal damage too.
@@ -111,6 +113,7 @@ namespace DeathrunRemade.Patches
             DeathrunInit._RunHandler.SetCauseOfDeathOverride(target);
         }
 
+#if !BELOWZERO
         /// <summary>
         /// Being inside the Cyclops when it explodes is instant death, but that uses normal damage.
         /// </summary>
@@ -120,6 +123,7 @@ namespace DeathrunRemade.Patches
         {
             DeathrunInit._RunHandler.SetCauseOfDeathOverride("Cyclops Destruction");
         }
+#endif
         
         /// <summary>
         /// On pickup uses normal damage.
@@ -144,6 +148,7 @@ namespace DeathrunRemade.Patches
             DeathrunInit._RunHandler.SetCauseOfDeathOverride(__instance.doer);
         }
         
+#if !BELOWZERO
         /// <summary>
         /// To my knowledge this is exclusively used for the Aurora's radiation damage, but I might have missed
         /// something. Doesn't hurt to be safe.
@@ -169,6 +174,7 @@ namespace DeathrunRemade.Patches
                     CodeInstruction.Call(typeof(RunHandler), nameof(RunHandler.SetCauseOfDeathOverride), new[] { typeof(GameObject) }));
             return matcher.InstructionEnumeration();
         }
+#endif
 
         /// <summary>
         /// Used for many spherical hitboxes. Variable damage type, so can be normal.
@@ -198,6 +204,7 @@ namespace DeathrunRemade.Patches
         //     DeathrunInit._RunHandler.SetCauseOfDeathOverride(__instance.gameObject);
         // }
 
+#if !BELOWZERO
         /// <summary>
         /// Lava does normal damage???
         /// </summary>
@@ -221,6 +228,8 @@ namespace DeathrunRemade.Patches
                 return;
             DeathrunInit._RunHandler.SetCauseOfDeathOverride("Chunk of Magma");
         }
+#endif
+#if !BELOWZERO
 
         /// <summary>
         /// Getting warp-pulled out of your vehicle does normal damage.
@@ -234,6 +243,7 @@ namespace DeathrunRemade.Patches
                 return;
             DeathrunInit._RunHandler.SetCauseOfDeathOverride(TechType.Warper);
         }
+#endif
 
         /// <summary>
         /// These both deal normal damage. Fair, all things considered.
@@ -246,6 +256,7 @@ namespace DeathrunRemade.Patches
             DeathrunInit._RunHandler.SetCauseOfDeathOverride("Deus Ex Machina");
         }
 
+#if !BELOWZERO
         /// <summary>
         /// The escape rocket's elevator can actually crush you if you get caught under it. Patch a short notifying
         /// call to this mod into the method in case that happens.
@@ -267,6 +278,7 @@ namespace DeathrunRemade.Patches
                     CodeInstruction.Call(typeof(RunHandler), nameof(RunHandler.SetCauseOfDeathOverride), new[] { typeof(string) }));
             return matcher.InstructionEnumeration();
         }
+#endif
 
         /// <summary>
         /// The game checks whether any stats are too low and returns a damage value if so. This damage is always dealt

@@ -4,7 +4,7 @@
     <PropertyGroup>
         <TargetFramework>net472</TargetFramework>
         <Platforms>x64</Platforms>
-        <Configurations>Debug;Release;BetaUpdates</Configurations>
+        <Configurations>Debug;Release;BetaUpdates;BelowZero</Configurations>
         <PlatformTarget>x64</PlatformTarget>
         <OutputPath>bin\$(Configuration)\</OutputPath>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -155,9 +155,11 @@
       <EmbeddedResource Include="Assets\thermophilesample.png" />
       <Content Include="Assets\thermophilesample.psd" />
     </ItemGroup>
-    <Import Project="$(MSBuildThisFileDirectory)SNReferences.targets" Condition="$(Configuration) != 'BetaUpdates'"/>
+    <Import Project="$(MSBuildThisFileDirectory)SNReferences.targets" Condition="$(Configuration) != 'BetaUpdates' and '$(Configuration)' != 'BelowZero'"/>
     <Import Project="$(MSBuildThisFileDirectory)SNBetaReferences.targets" Condition="$(Configuration) == 'BetaUpdates'"/>
     <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
     <Import Project="..\HootLib-Subnautica\HootLib\HootLib.projitems" Label="Shared" />
 
+    <!-- Import last to disable HootLib deployment for compile-only checks. -->
+    <Import Project="BelowZero.targets" Condition="'$(Configuration)' == 'BelowZero'" />
 </Project>

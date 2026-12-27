@@ -36,6 +36,7 @@ namespace DeathrunRemade.Patches
             return matcher.InstructionEnumeration();
         }
         
+#if !BELOWZERO
         /// <summary>
         /// Filterpump challenge - The pump no longer works in irradiated areas.
         /// </summary>
@@ -59,5 +60,6 @@ namespace DeathrunRemade.Patches
             if (difficulty == Difficulty3.Deathrun && RadiationPatcher.IsInRadiationRadius(__instance.transform))
                 __result = false;
         }
+#endif
     }
 }

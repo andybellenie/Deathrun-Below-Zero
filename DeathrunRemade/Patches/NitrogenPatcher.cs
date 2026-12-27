@@ -30,6 +30,7 @@ namespace DeathrunRemade.Patches
             Player.main.GetComponent<NitrogenHandler>().RemoveNitrogen(__instance.oxygenPerSecond * Time.deltaTime);
         }
         
+#if !BELOWZERO
         /// <summary>
         /// Reset safe depth and pause nitrogen functionality when an elevator is used so that the player does not
         /// get the bends.
@@ -81,5 +82,6 @@ namespace DeathrunRemade.Patches
             player.GetComponent<FastAscent>().enabled = true;
             player.GetComponent<NitrogenHandler>().enabled = true;
         }
+#endif
     }
 }

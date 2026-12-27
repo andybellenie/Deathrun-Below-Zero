@@ -29,7 +29,9 @@ namespace DeathrunRemade.Handlers
             _log = log;
             ScoreHandler = new ScoreHandler(_log);
             GameEventHandler.OnPlayerDeath += OnDeath;
+#if !BELOWZERO
             GameEventHandler.OnPlayerVictory += OnVictory;
+#endif
             DeathrunStats.LoadAsync().ContinueWith(task => Initialise(task.Result));
         }
 
@@ -165,6 +167,7 @@ namespace DeathrunRemade.Handlers
             NotificationHandler.VanillaMessage("dr_run_death2", deathCause);
         }
 
+#if !BELOWZERO
         private void OnVictory(Player player)
         {
             SaveData save = SaveData.Main;
@@ -176,6 +179,7 @@ namespace DeathrunRemade.Handlers
             string key = deaths > 0 ? "dr_run_victory" : "dr_run_deathlessVictory";
             NotificationHandler.VanillaMessage(key, Mathf.Floor(DeathrunUtils.TimeToGameDays(save.Stats.time)), deaths);
         }
+#endif
         
         /// <summary>
         /// Set an override for the cause of death for when the damage type alone just isn't enough.

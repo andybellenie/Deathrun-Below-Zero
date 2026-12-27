@@ -9,7 +9,9 @@ using DeathrunRemade.Components;
 using DeathrunRemade.Components.NitrogenUI;
 using DeathrunRemade.Configuration;
 using DeathrunRemade.Handlers;
+#if !BELOWZERO
 using DeathrunRemade.Items;
+#endif
 using DeathrunRemade.Objects;
 using DeathrunRemade.Objects.Attributes;
 using DeathrunRemade.Objects.Enums;
@@ -36,14 +38,18 @@ namespace DeathrunRemade
         internal static Config _Config;
         internal static ILogHandler _Log;
         internal static RunHandler _RunHandler;
+#if !BELOWZERO
         internal static VanillaRecipeChanges _recipeChanges;
+#endif
 
         // Persists across scenes, holds vital components.
         private GameObject _persistentObject;
         // The base object from which the main menu highscores window is instantiated.
         private GameObject _baseStatsWindow;
         private Harmony _harmony;
+#if !BELOWZERO
         internal static List<DeathrunPrefabBase> CustomItems { get; private set; }
+#endif
 
         /// <summary>
         /// Called when a reset of all save-specific patches and changes is necessary so that everything is ready for
@@ -77,8 +83,10 @@ namespace DeathrunRemade
             try {
                 InitHandlers();
                 StartCoroutine(Hootils.WrapCoroutine(LoadFilesAsync(), DeathrunUtils.FatalError));
+#if !BELOWZERO
                 SetupCraftTree();
                 RegisterItems();
+#endif
                 RegisterCommands();
                 RegisterGameEvents();
                 
@@ -151,13 +159,13 @@ namespace DeathrunRemade
                 // each option only has 1-2 patching classes. Category-based unpatching is convenient enough.
                 if (config.CreatureAggression != Difficulty4.Normal)
                     harmony.PatchAll(typeof(AggressionPatcher));
-                if (config.PersonalCrushDepth != Difficulty3.Normal && GameModeUtils.RequiresOxygen())
+                if (config.PersonalCrushDepth != Difficulty3.Normal && RequiresOxygen())
                     harmony.PatchAll(typeof(CompassPatcher));
                 if (config.DamageTaken != DamageDifficulty.Normal)
                     harmony.PatchAll(typeof(DamageTakenPatcher));
                 if (config.SurfaceAir != Difficulty3.Normal)
                     harmony.PatchAll(typeof(BreathingPatcher));
-                if (config.NitrogenBends != Difficulty3.Normal && GameModeUtils.RequiresOxygen())
+                if (config.NitrogenBends != Difficulty3.Normal && RequiresOxygen())
                 {
                     harmony.PatchAll(typeof(NitrogenPatcher));
                     harmony.PatchAll(typeof(SurvivalPatcher));
@@ -196,9 +204,11 @@ namespace DeathrunRemade
         private IEnumerator LoadFilesAsync()
         {
             _Log.Debug("Loading assets...");
+#if !BELOWZERO
             _recipeChanges = new VanillaRecipeChanges();
             // There's no need to yield and wait for this to finish, just let it load in parallel.
             Task.Run(_recipeChanges.LoadFromDiskAsync);
+#endif
             LanguageHandler.RegisterLocalizationFolder(Path.Combine("Assets", "Localization"));
             
             // Load the assets for the highscore window. This was prepared in the unity editor.
@@ -252,11 +262,13 @@ namespace DeathrunRemade
         /// </summary>
         private void SetUpItemsWithConfig(ConfigSave config)
         {
+#if !BELOWZERO
             CustomItems.Do(item => item.Register(config));
             _recipeChanges.LockBatteryBlueprint(config.BatteryCosts);
             // Deal with any recipe changes.
             _recipeChanges.RegisterFragmentChanges(config);
             _recipeChanges.RegisterRecipeChanges(config);
+#endif
             // Add first aid kits to quick slots.
             CraftDataHandler.SetQuickSlotType(TechType.FirstAidKit, QuickSlotType.Selectable);
             CraftDataHandler.SetEquipmentType(TechType.FirstAidKit, EquipmentType.Hand);
@@ -272,7 +284,9 @@ namespace DeathrunRemade
             PreparePlayer(task, Player.main, config);
             // Wait a frame to reduce stuttering on weaker machines.
             yield return null;
+#if !BELOWZERO
             PerformLastSecondSetup(task, config);
+#endif
         }
         
         /// <summary>
@@ -286,18 +300,20 @@ namespace DeathrunRemade
                 // Enable the tracker which updates all run statistics.
                 player.gameObject.AddComponent<RunStatsTracker>();
                 // Set up GUI components.
+#if !BELOWZERO
                 RadiationPatcher.CalculateGuiPosition();
+#endif
                 TooltipHandler.OverrideVanillaTooltips(config);
 
                 task.Status = "Preparing Player";
                 // Enable crush depth if the player needs to breathe, i.e. is not in creative mode.
-                if (config.PersonalCrushDepth != Difficulty3.Normal && GameModeUtils.RequiresOxygen())
+                if (config.PersonalCrushDepth != Difficulty3.Normal && RequiresOxygen())
                     player.tookBreathEvent.AddHandler(this, CrushDepthHandler.CrushPlayer);
                 // Decrease the free health provided on respawn.
                 if (config.DamageTaken != DamageDifficulty.Normal && player.liveMixin)
                     player.playerRespawnEvent.AddHandler(this, DamageTakenPatcher.DecreaseRespawnHealth);
                 // Nitrogen and its UI if required by config and game mode settings.
-                if (config.NitrogenBends != Difficulty3.Normal && GameModeUtils.RequiresOxygen())
+                if (config.NitrogenBends != Difficulty3.Normal && RequiresOxygen())
                 {
                     SafeDepthHud.Create();
                     player.gameObject.AddComponent<NitrogenHandler>();
@@ -309,6 +325,7 @@ namespace DeathrunRemade
                 DeathrunUtils.FatalError(ex);
             }
         }
+#if !BELOWZERO
 
         /// <summary>
         /// Initialise parts that need to be set up at the very last moment before the loading screen vanishes and
@@ -343,6 +360,16 @@ namespace DeathrunRemade
                 DeathrunUtils.FatalError(ex);
             }
         }
+#endif
+
+        private static bool RequiresOxygen()
+        {
+#if BELOWZERO
+            return GameModeManager.GetOption<bool>(GameOption.OxygenDepletes);
+#else
+            return GameModeUtils.RequiresOxygen();
+#endif
+        }
 
         private void RegisterCommands()
         {
@@ -358,6 +385,7 @@ namespace DeathrunRemade
             GameEventHandler.OnMainMenuLoaded += OnMainMenuLoaded;
         }
 
+#if !BELOWZERO
         /// <summary>
         /// Register all custom items added by this mod.
         /// </summary>
@@ -383,6 +411,7 @@ namespace DeathrunRemade
             CraftTreeHandler.AddTabNode(CraftTree.Type.Workbench, SuitBase.WorkbenchSuitTab, null, suitIcon);
             CraftTreeHandler.AddTabNode(CraftTree.Type.Workbench, TankBase.WorkbenchTankTab, null, tankIcon);
         }
+#endif
 
         private void DumpLocation()
         {
@@ -405,7 +434,9 @@ namespace DeathrunRemade
             {
                 _Log.Debug($"Layer {i} - '{LayerMask.LayerToName(i)}'");
             }
+#if !BELOWZERO
             StoryGoalManager.main.OnGoalComplete("Story_AuroraWarning3");
+#endif
         }
     }
 }

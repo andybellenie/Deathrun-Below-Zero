@@ -34,6 +34,7 @@ namespace DeathrunRemade.Patches
                         break;
                     }
                     
+#if !BELOWZERO
                     // Reduce the multiplier for each armor plating module on the vehicle.
                     Vehicle vehicle = target.GetComponent<Vehicle>();
                     int modules = (vehicle == null) ? -1 : vehicle.modules.GetCount(TechType.VehicleArmorPlating);
@@ -44,6 +45,7 @@ namespace DeathrunRemade.Patches
                         __result *= smaller * platingMult;
                         break;
                     }
+#endif
 
                     __result *= UnityEngine.Random.Range(smaller, bigger);
                     break;

@@ -15,7 +15,9 @@ namespace DeathrunRemade.Objects
         public static SaveData Main;
 
         public ConfigSave Config;
+#if !BELOWZERO
         public EscapePodSave EscapePod;
+#endif
         public NitrogenSave Nitrogen;
         public RunStats Stats;
         public TutorialSave Tutorials;
@@ -45,12 +47,14 @@ namespace DeathrunRemade.Objects
         }
     }
 
+#if !BELOWZERO
     [Serializable]
     internal struct EscapePodSave
     {
         public bool isAnchored;
         public bool isToppled;
     }
+#endif
 
     [Serializable]
     internal struct NitrogenSave

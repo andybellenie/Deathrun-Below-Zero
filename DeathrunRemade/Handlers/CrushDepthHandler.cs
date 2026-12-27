@@ -13,7 +13,9 @@ namespace DeathrunRemade.Handlers
 
         private static readonly Dictionary<TechType, float[]> SuitCrushDepths = new Dictionary<TechType, float[]>
         {
+#if !BELOWZERO
             { TechType.RadiationSuit, new[] { 500f, 500f } },
+#endif
             { TechType.ReinforcedDiveSuit, new []{ InfiniteCrushDepth, 800f } },
             { TechType.WaterFiltrationSuit, new []{ 1300f, 800f } },
         };

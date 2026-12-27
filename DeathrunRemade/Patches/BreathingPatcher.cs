@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System.Reflection.Emit;
 using DeathrunRemade.Configuration;
 using DeathrunRemade.Handlers;
+#if !BELOWZERO
 using DeathrunRemade.Items;
+#endif
 using DeathrunRemade.Objects;
 using DeathrunRemade.Objects.Attributes;
 using DeathrunRemade.Objects.Enums;
@@ -181,7 +183,11 @@ namespace DeathrunRemade.Patches
         private static bool CanBreathe(Player player, ConfigSave config)
         {
             // Special cases like player bases, vehicles or alien bases should always be breathable.
+#if BELOWZERO
+            if (player.IsInsidePoweredSubOrVehicle())
+#else
             if (player.IsInsidePoweredSubOrVehicle() || player.precursorOutOfWater)
+#endif
                 return true;
             
             // If at the surface, check for irradiated air.
@@ -199,19 +205,26 @@ namespace DeathrunRemade.Patches
             // If this doesn't pass the game is not yet done loading.
             if (Inventory.main == null || Inventory.main.equipment == null)
                 return true;
+#if !BELOWZERO
             if (Inventory.main.equipment.GetCount(FilterChip.s_TechType) > 0)
                 return true;
             
             // Special case: Aurora is breathable after fixing the generator.
             if (IsInBreathableAurora())
                 return true;
+#endif
 
             // Surface air without a filter is always unbreathable on high difficulties.
             if (config.SurfaceAir == Difficulty3.Deathrun)
                 return false;
+#if BELOWZERO
+            return true;
+#else
             return !RadiationPatcher.IsSurfaceIrradiated();
+#endif
         }
 
+#if !BELOWZERO
         /// <summary>
         /// Checks whether the player is in a section of the Aurora with breathable air.
         /// </summary>
@@ -223,5 +236,6 @@ namespace DeathrunRemade.Patches
             // Could split this up room by room but for now assume the entire ship is breathable after fixing the core.
             return CrashedShipAmbientSound.main.isPlayerInside && RadiationPatcher.IsRadiationFixed();
         }
+#endif
     }
 }

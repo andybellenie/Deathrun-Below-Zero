@@ -13,7 +13,11 @@ namespace DeathrunRemade
         /// </summary>
         public static float TimeToGameDays(double time)
         {
+#if BELOWZERO
+            return DayNightCycle.ToGameDays((float)time);
+#else
             return (float)(time / DayNightCycle.kDayLengthSeconds);
+#endif
         }
         
         /// <summary>
@@ -57,7 +61,11 @@ namespace DeathrunRemade
         /// </summary>
         public static bool IsInsideSubOrVehicle(this Player player)
         {
+#if BELOWZERO
+            return player.IsInSub() || player.GetVehicle() != null;
+#else
             return player.IsInSub() || player.GetVehicle() != null || player.currentEscapePod != null;
+#endif
         }
 
         /// <summary>
@@ -66,13 +74,16 @@ namespace DeathrunRemade
         /// </summary>
         public static bool IsInsidePoweredSubOrVehicle(this Player player)
         {
+#if !BELOWZERO
             if (player.currentEscapePod)
                 return true;
+#endif
             if (player.IsInSub())
                 return player.currentSub.powerRelay != null && player.currentSub.powerRelay.IsPowered();
             return player.IsInsidePoweredVehicle();
         }
 
+#if !BELOWZERO
         /// <summary>
         /// Check whether the escape pod has already been repaired. This way is more reliable than checking for damaged
         /// effects since those don't start until after the cutscene ends.
@@ -81,6 +92,7 @@ namespace DeathrunRemade
         {
             return pod.liveMixin.IsFullHealth();
         }
+#endif
 
         /// <summary>
         /// Deal damage but prevent one-shots by reducing lethal damage if the LiveMixin's current health is above the

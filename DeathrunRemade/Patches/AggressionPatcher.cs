@@ -70,11 +70,19 @@ namespace DeathrunRemade.Patches
                 return;
             
             // If the target is the player, don't attack them on land.
+#if BELOWZERO
+            if (player.GetDepth() <= 5)
+#else
             if (player.precursorOutOfWater || player.GetDepth() <= 5)
+#endif
                 return;
             
             // If the target is a vehicle, only attack it if it is currently being piloted by the player.
+#if BELOWZERO
+            if (vehicle != null && vehicle != player.GetVehicle())
+#else
             if (vehicle != null && (vehicle.precursorOutOfWater || vehicle != player.GetVehicle()))
+#endif
                 return;
             
             // On Deathrun, do a simple raycast to simulate 360 degree vision.
@@ -151,8 +159,12 @@ namespace DeathrunRemade.Patches
                 return aggression;
 
             // No changes when the player is on land.
+#if BELOWZERO
+            if (!Player.main.IsUnderwater())
+#else
             if (!Player.main.IsUnderwater()
                 || (Player.main.GetVehicle() != null && Player.main.GetVehicle().precursorOutOfWater))
+#endif
                 return aggression;
 
             Difficulty4 difficulty = SaveData.Main.Config.CreatureAggression;
@@ -196,7 +208,11 @@ namespace DeathrunRemade.Patches
                 return sqrMagnitude;
             
             // If the target is a vehicle, only attack it if it is currently being piloted by the player.
+#if BELOWZERO
+            if (vehicle != null && vehicle != player.GetVehicle())
+#else
             if (vehicle != null && (vehicle.precursorOutOfWater || vehicle != player.GetVehicle()))
+#endif
                 return sqrMagnitude;
             
             // No increase if the player is holding a fish, i.e. ready to feed the predator.

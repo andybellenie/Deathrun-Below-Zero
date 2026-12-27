@@ -1,3 +1,6 @@
+#if BELOWZERO
+using GameModeOption = GameModePresetId;
+#endif
 using System.Collections.Generic;
 using DeathrunRemade.Objects.Enums;
 

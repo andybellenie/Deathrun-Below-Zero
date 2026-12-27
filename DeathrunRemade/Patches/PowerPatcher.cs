@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Reflection.Emit;
 using DeathrunRemade.Handlers;
+#if !BELOWZERO
 using DeathrunRemade.Items;
+#endif
 using DeathrunRemade.Objects;
 using DeathrunRemade.Objects.Attributes;
 using DeathrunRemade.Objects.Enums;
@@ -16,8 +18,10 @@ namespace DeathrunRemade.Patches
     [PatchCategory(ApplyPatch.Config)]
     internal class PowerPatcher
     {
+#if !BELOWZERO
         // Used to keep track of which vehicle is being exited by the player.
         private static Vehicle _ejectedVehicle;
+#endif
         
         [HarmonyPrefix]
         [HarmonyPatch(typeof(PowerSystem), nameof(PowerSystem.AddEnergy))]
@@ -71,7 +75,11 @@ namespace DeathrunRemade.Patches
         private static bool PreventFabricatorConsumption(PowerRelay powerRelay, float amount, ref bool __result)
         {
             // Don't do anything when NoCost cheat is active or game mode is creative.
+#if BELOWZERO
+            if (!GameModeManager.GetOption<bool>(GameOption.CraftingRequiresResources))
+#else
             if (GameModeUtils.IsCheatActive(GameModeOption.NoCost) || (GameModeUtils.currentGameMode == GameModeOption.Creative))
+#endif
                 return true;
             
             amount = ModifyConsumeEnergy(amount, IsInRadiation(powerRelay));
@@ -105,6 +113,7 @@ namespace DeathrunRemade.Patches
             return matcher.InstructionEnumeration();
         }
 
+#if !BELOWZERO
         /// <summary>
         /// The postfix is incapable of determining what vehicle was just exited, so set it up right here.
         /// </summary>
@@ -168,6 +177,7 @@ namespace DeathrunRemade.Patches
             else
                 Tutorial.ExosuitVehicleExitPowerLoss.Trigger();
         }
+#endif
 
         /// <summary>
         /// Get the multiplier applied to any power consumption based on difficulty and whether the location is
@@ -217,9 +227,13 @@ namespace DeathrunRemade.Patches
         /// </summary>
         private static bool IsInRadiation(Transform transform)
         {
+#if BELOWZERO
+            return false;
+#else
             if (transform == null)
                 return false;
             return RadiationPatcher.IsInRadiation(transform, SaveData.Main.Config.RadiationDepth);
+#endif
         }
         
         /// <inheritdoc cref="IsInRadiation(UnityEngine.Transform)"/>

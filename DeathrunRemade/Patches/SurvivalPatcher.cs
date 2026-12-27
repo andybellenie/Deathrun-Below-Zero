@@ -19,7 +19,9 @@ namespace DeathrunRemade.Patches
         private static readonly Dictionary<TechType, float> NitrogenFood = new Dictionary<TechType, float>
         {
             { TechType.Boomerang, -50f },
+#if !BELOWZERO
             { TechType.LavaBoomerang, -200f },
+#endif
         };
 
         /// <summary>
@@ -104,7 +106,11 @@ namespace DeathrunRemade.Patches
 
             // Try to use the first aid kit and abort if that does not work for some reason, such as full health.
             Survival survival = Player.main.GetComponent<Survival>();
+#if BELOWZERO
+            if (survival == null || !survival.Use(__instance._heldItem.item.gameObject, Inventory.main))
+#else
             if (survival == null || !survival.Use(__instance._heldItem.item.gameObject))
+#endif
                 return false;
 
             // This is duplicated from the original method but I was not about to transpile a whole mess into that for
